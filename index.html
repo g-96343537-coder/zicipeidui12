@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>词语图片配对游戏</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
+                        url('https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #fff;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            background-color: rgba(44, 62, 80, 0.85);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #f1c40f;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .instructions {
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #2c3e50;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            max-width: 800px;
+            margin: 0 auto 20px;
+            line-height: 1.6;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .page-btn {
+            padding: 12px 18px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        
+        .page-btn.active {
+            background-color: #f1c40f;
+            color: #2c3e50;
+            transform: scale(1.05);
+        }
+        
+        .page-btn:hover:not(.active) {
+            background-color: #2980b9;
+            transform: translateY(-3px);
+        }
+        
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            max-width: 1200px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        
+        .words-container, .images-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 600px;
+        }
+        
+        .word-card {
+            background-color: rgba(255, 255, 255, 0.95);
+            color: #2c3e50;
+            border-radius: 12px;
+            padding: 20px 10px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .word-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+        }
+        
+        .word-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.3);
+        }
+        
+        .word-card.selected {
+            background-color: #3498db;
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .image-card {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            height: 180px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .image-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #e74c3c, #f39c12);
+        }
+        
+        .image-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.3);
+        }
+        
+        .image-card.selected {
+            background-color: #2ecc71;
+            transform: scale(1.05);
+        }
+        
+        .image-card img {
+            max-width: 100%;
+            max-height: 120px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        
+        .image-card .caption {
+            margin-top: 5px;
+            font-size: 1rem;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        
+        .matched {
+            opacity: 0.7;
+            pointer-events: none;
+            transform: scale(0.95);
+        }
+        
+        .matched .word-card, .matched .image-card {
+            background-color: rgba(46, 204, 113, 0.3);
+        }
+        
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            gap: 20px;
+        }
+        
+        button {
+            padding: 15px 30px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 6px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0,0,0,0.3);
+        }
+        
+        .score-container {
+            background-color: rgba(44, 62, 80, 0.85);
+            padding: 15px 30px;
+            border-radius: 50px;
+            box-shadow: 0 6px 10px rgba(0,0,0,0.2);
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #f1c40f;
+        }
+        
+        .progress-bar {
+            width: 200px;
+            height: 15px;
+            background-color: #34495e;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #2ecc71, #f1c40f);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(44, 62, 80, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+            text-align: center;
+            z-index: 100;
+            display: none;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .message h2 {
+            color: #f1c40f;
+            margin-bottom: 20px;
+        }
+        
+        .message p {
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .message button {
+            margin: 0 auto;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.7);
+            z-index: 99;
+            display: none;
+        }
+        
+        .sound-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .sound-btn {
+            background-color: rgba(44, 62, 80, 0.85);
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 10;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .sound-btn:hover {
+            transform: scale(1.1);
+            background-color: rgba(44, 62, 80, 1);
+        }
+        
+        .sound-btn i {
+            font-size: 1.5rem;
+            color: #f1c40f;
+        }
+        
+        .error {
+            animation: shake 0.5s;
+            background-color: rgba(231, 76, 60, 0.2) !important;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        @media (max-width: 768px) {
+            .words-container, .images-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .game-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .sound-controls {
+                position: static;
+                justify-content: center;
+                margin-bottom: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .words-container, .images-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .word-card, .image-card {
+                font-size: 1rem;
+                padding: 15px 8px;
+            }
+            
+            .pagination {
+                gap: 5px;
+            }
+            
+            .page-btn {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sound-controls">
+        <div class="sound-btn" id="volumeControl">
+            <i class="fas fa-volume-up"></i>
+        </div>
+        <div class="sound-btn" id="testSound">
+            <i class="fas fa-play"></i>
+        </div>
+    </div>
+    
+    <div class="header">
+        <h1><i class="fas fa-gamepad"></i> 词语图片配对游戏</h1>
+        <div class="instructions">
+            <p><i class="fas fa-info-circle"></i> 游戏规则：从左侧选择一个词语，然后从右侧选择对应的图片进行配对。匹配正确的词语和图片将会被标记。使用上方页码切换不同页面。</p>
+        </div>
+    </div>
+    
+    <div class="pagination" id="pagination">
+        <!-- 页码按钮将通过JavaScript动态生成 -->
+    </div>
+    
+    <div class="game-container">
+        <div class="words-container" id="wordsContainer"></div>
+        <div class="images-container" id="imagesContainer"></div>
+    </div>
+    
+    <div class="controls">
+        <button id="resetBtn"><i class="fas fa-redo"></i> 重新开始当前页</button>
+        <button id="hintBtn"><i class="fas fa-lightbulb"></i> 提示</button>
+    </div>
+    
+    <div class="score-container">
+        <div>已匹配: <span class="score" id="score">0</span> / 8</div>
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    
+    <div class="message" id="message">
+        <h2 id="messageTitle">标题</h2>
+        <p id="messageText">消息内容</p>
+        <button id="messageButton">确定</button>
+    </div>
+
+    <!-- 音效元素 -->
+    <audio id="correctSound" preload="auto">
+        <source src="correct.mp3" type="audio/mpeg">
+        <source src="correct.wav" type="audio/wav">
+        您的浏览器不支持音频元素。
+    </audio>
+    <audio id="wrongSound" preload="auto">
+        <source src="wrong.mp3" type="audio/mpeg">
+        <source src="wrong.wav" type="audio/wav">
+        您的浏览器不支持音频元素。
+    </audio>
+    <audio id="winSound" preload="auto">
+        <source src="win.mp3" type="audio/mpeg">
+        <source src="win.wav" type="audio/wav">
+        您的浏览器不支持音频元素。
+    </audio>
+    <audio id="clickSound" preload="auto">
+        <source src="click.mp3" type="audio/mpeg">
+        <source src="click.wav" type="audio/wav">
+        您的浏览器不支持音频元素。
+    </audio>
+
+    <script>
+        // 所有词语和对应的图片数据 (40个)
+        // 使用可靠的在线图片链接
+        const allWordImagePairs = [
+            { word: "珍珠", image: "https://www.clker.com/cliparts/1/d/7/N/C/z/oyster-with-pearl-md.png", caption: "珍珠" },
+            { word: "照片", image: "https://cdn.pixabay.com/photo/2018/09/03/11/51/pictures-3651039_1280.png", caption: "照片" },
+            { word: "露珠", image: "https://png.pngtree.com/png-clipart/20220125/original/pngtree-dew-on-the-grass-png-image_7210600.png", caption: "露珠" },
+            { word: "看见", image: "https://creazilla-store.fra1.digitaloceanspaces.com/cliparts/37359/man-look-clipart-md.png", caption: "看见" },
+            { word: "张口", image: "https://static.vecteezy.com/system/resources/previews/035/410/842/non_2x/open-mouth-illustration-on-white-background-vector.jpg", caption: "张口" },
+            { word: "月亮", image: "https://www.clipartbest.com/cliparts/9Tz/6oL/9Tz6oLorc.png", caption: "月亮" },
+            { word: "明亮", image: "https://clipart-library.com/8300/1931/3751403.png", caption: "明亮" },
+            { word: "出口", image: "https://pngimg.com/uploads/exit/exit_PNG45.png", caption: "出口" },
+            { word: "红色", image: "https://clipart-library.com/data_images/231357.png", caption: "红色" },
+            { word: "看见", image: "https://creazilla-store.fra1.digitaloceanspaces.com/cliparts/37359/man-look-clipart-md.png", caption: "看见" },
+            { word: "下雨", image: "https://creazilla-store.fra1.digitaloceanspaces.com/cliparts/1684366/cloud-with-rain-clipart-md.png", caption: "下雨" },
+            { word: "停止", image: "https://clipartcraft.com/images/stop-sign-clip-art-hand-2.png", caption: "停止" },
+            { word: "更新", image: "https://getdrawings.com/free-icon/renew-icon-75.png", caption: "更新" },
+            { word: "高山", image: "https://webstockreview.net/images/clipart-food-mountain-12.png", caption: "高山" },
+            { word: "青年", image: "https://creazilla-store.fra1.digitaloceanspaces.com/cliparts/8121/successful-young-man-clipart-md.png", caption: "青年" },
+            { word: "弯曲", image: "https://clipart-library.com/img1/1303357.png", caption: "弯曲" },
+            { word: "歌曲", image: "https://clipartcraft.com/images/musical-notes-clipart-song-1.png", caption: "歌曲" },
+            { word: "河水", image: "https://static.vecteezy.com/system/resources/previews/036/148/390/non_2x/illustration-showing-stream-of-river-with-trees-on-both-sides-and-clouds-in-the-background-vector.jpg", caption: "河水" },
+            { word: "胖子", image: "https://img.freepik.com/premium-vector/cartoon-cute-overweight-boy-running_29190-8169.jpg", caption: "胖子" },
+            { word: "停止", image: "https://clipartcraft.com/images/stop-sign-clip-art-hand-2.png", caption: "停止" },
+            { word: "五个", image: "https://img.freepik.com/free-vector/red-apples-pile-white-background_1308-128784.jpg", caption: "五个" },
+            { word: "两只", image: "https://png.pngtree.com/png-clipart/20230913/original/pngtree-catch-clipart-two-fish-with-different-colored-mouth-cartoon-vector-png-image_11061167.png", caption: "两只" },
+            { word: "老师", image: "https://i.pinimg.com/originals/96/0b/f9/960bf9a9f945154be4522eaed11d6787.png", caption: "老师" },
+            { word: "老虎", image: "https://img.freepik.com/premium-vector/cartoon-tiger-roaring-white-background_29190-6862.jpg?w=2000", caption: "老虎" },
+            { word: "小猫", image: "https://static.vecteezy.com/system/resources/previews/027/241/786/original/cute-kitten-cartoon-clipart-ai-generated-png.png", caption: "小猫" },
+            { word: "海边", image: "https://clipart-library.com/img1/192918.jpg", caption: "海边" },
+            { word: "河流", image: "https://clipground.com/images/river-kaveri-clipart-11.jpg", caption: "河流" },
+            { word: "一群", image: "https://pic.52112.com/2019/05/29/JPG-190529_140/bMUQ0osm2I_small.jpg", caption: "一群" },
+            { word: "白鹅", image: "https://creazilla-store.fra1.digitaloceanspaces.com/cliparts/3451408/swan-clipart-md.png", caption: "白鹅" },
+            { word: "数学", image: "https://clipart-library.com/images/kcKnzAeGi.jpg", caption: "数学" },
+            { word: "瞧见", image: "https://creazilla-store.fra1.digitaloceanspaces.com/cliparts/37359/man-look-clipart-md.png", caption: "瞧见" },
+            { word: "蚂蚁", image: "https://png.pngtree.com/png-clipart/20230920/original/pngtree-ant-animal-cartoon-colored-clipart-illustration-illustration-colored-nature-vector-png-image_12806473.png", caption: "蚂蚁" },
+            { word: "搬家", image: "https://i.pinimg.com/736x/66/73/9d/66739d6bfb052797446b1df2a05a6a74.jpg", caption: "搬家" },
+            { word: "进口", image: "http://www.clker.com/cliparts/8/f/3/9/11949983831557358698exit.svg.hi.png", caption: "进口" },
+            { word: "山洞", image: "https://static.vecteezy.com/system/resources/previews/034/554/392/original/cave-illustration-cartoon-generative-ai-free-png.png", caption: "山洞" },
+            { word: "虫子", image: "https://clipart-library.com/data_images/129438.png", caption: "虫子" },
+            { word: "运动", image: "https://webstockreview.net/images/clipart-exercise-plank-3.png", caption: "运动" },
+            { word: "两份", image: "https://illustoon.com/photo/9691.png", caption: "两份" },
+            { word: "雨点", image: "https://pics.clipartpng.com/Cloud_and_Rain_Drops_Weather_Icon_PNG_Clip_Art-1511.png", caption: "雨点" },
+            { word: "青山", image: "https://clipart-library.com/2023/mountain-river-nature-clipart-md.png", caption: "青山" }
+        ];
+
+        // 分页设置
+        const itemsPerPage = 8;
+        const totalPages = Math.ceil(allWordImagePairs.length / itemsPerPage);
+        let currentPage = 1;
+
+        // 游戏状态
+        let selectedWord = null;
+        let score = 0;
+        let soundEnabled = true;
+
+        // 音效元素
+        const correctSound = document.getElementById('correctSound');
+        const wrongSound = document.getElementById('wrongSound');
+        const winSound = document.getElementById('winSound');
+        const clickSound = document.getElementById('clickSound');
+
+        // 初始化分页按钮
+        function initPagination() {
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+            
+            for (let i = 1; i <= totalPages; i++) {
+                const pageBtn = document.createElement('button');
+                pageBtn.className = 'page-btn';
+                if (i === currentPage) pageBtn.classList.add('active');
+                pageBtn.textContent = `第${i}页`;
+                pageBtn.addEventListener('click', () => switchPage(i));
+                pagination.appendChild(pageBtn);
+            }
+        }
+
+        // 切换页面
+        function switchPage(page) {
+            currentPage = page;
+            initPagination();
+            initGame();
+            playSound(clickSound);
+        }
+
+        // 获取当前页的数据
+        function getCurrentPageData() {
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            return allWordImagePairs.slice(startIndex, endIndex);
+        }
+
+        // 显示消息
+        function showMessage(title, text, buttonText = "确定") {
+            document.getElementById('messageTitle').textContent = title;
+            document.getElementById('messageText').textContent = text;
+            document.getElementById('messageButton').textContent = buttonText;
+            document.getElementById('message').style.display = 'block';
+            document.getElementById('overlay').style.display = 'block';
+        }
+
+        // 隐藏消息
+        function hideMessage() {
+            document.getElementById('message').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+        }
+
+        // 播放音效
+        function playSound(sound) {
+            if (soundEnabled) {
+                sound.currentTime = 0;
+                sound.play().catch(e => {
+                    console.log("音效播放失败:", e);
+                    // 如果播放失败，显示提示
+                    if (e.name === 'NotAllowedError') {
+                        showMessage('音效播放失败', '请点击页面任意位置以启用音效播放', '知道了');
+                    }
+                });
+            }
+        }
+
+        // 初始化游戏
+        function initGame() {
+            const wordsContainer = document.getElementById('wordsContainer');
+            const imagesContainer = document.getElementById('imagesContainer');
+            
+            // 清空容器
+            wordsContainer.innerHTML = '';
+            imagesContainer.innerHTML = '';
+            
+            // 重置游戏状态
+            selectedWord = null;
+            score = 0;
+            document.getElementById('score').textContent = score;
+            document.getElementById('progress').style.width = '0%';
+            
+            // 获取当前页的数据
+            const currentPageData = getCurrentPageData();
+            
+            // 随机排序当前页的词语和图片
+            const shuffledWords = [...currentPageData].sort(() => Math.random() - 0.5);
+            const shuffledImages = [...currentPageData].sort(() => Math.random() - 0.5);
+            
+            // 创建词语卡片
+            shuffledWords.forEach(pair => {
+                const wordCard = document.createElement('div');
+                wordCard.className = 'word-card';
+                wordCard.textContent = pair.word;
+                wordCard.dataset.word = pair.word;
+                wordCard.addEventListener('click', selectWord);
+                wordsContainer.appendChild(wordCard);
+            });
+            
+            // 创建图片卡片
+            shuffledImages.forEach(pair => {
+                const imageCard = document.createElement('div');
+                imageCard.className = 'image-card';
+                imageCard.dataset.word = pair.word;
+                
+                const img = document.createElement('img');
+                // 设置图片路径
+                img.src = pair.image;
+                img.alt = pair.caption;
+                
+                // 添加图片加载失败的处理
+                img.onerror = function() {
+                    // 如果图片加载失败，使用占位图片
+                    this.src = `https://via.placeholder.com/120x90/4A90E2/FFFFFF?text=${encodeURIComponent(pair.caption)}`;
+                };
+                
+                const caption = document.createElement('div');
+                caption.className = 'caption';
+                caption.textContent = '?';
+                
+                imageCard.appendChild(img);
+                imageCard.appendChild(caption);
+                imageCard.addEventListener('click', selectImage);
+                
+                imagesContainer.appendChild(imageCard);
+            });
+        }
+
+        // 选择词语
+        function selectWord(event) {
+            // 如果已经匹配，则忽略点击
+            if (event.target.classList.contains('matched')) return;
+            
+            playSound(clickSound);
+            
+            // 清除之前的选择
+            document.querySelectorAll('.word-card.selected').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // 选择当前词语
+            event.target.classList.add('selected');
+            selectedWord = event.target.dataset.word;
+        }
+
+        // 选择图片
+        function selectImage(event) {
+            // 如果已经匹配，则忽略点击
+            if (event.target.closest('.image-card').classList.contains('matched')) return;
+            
+            playSound(clickSound);
+            
+            // 如果没有选择词语，则提示
+            if (!selectedWord) {
+                showMessage('提示', '请先选择一个词语！');
+                return;
+            }
+            
+            const imageCard = event.target.closest('.image-card');
+            const imageWord = imageCard.dataset.word;
+            
+            // 检查是否匹配
+            if (selectedWord === imageWord) {
+                // 匹配成功
+                document.querySelector(`.word-card[data-word="${selectedWord}"]`).classList.add('matched');
+                imageCard.classList.add('matched');
+                imageCard.querySelector('.caption').textContent = selectedWord;
+                
+                // 更新分数
+                score++;
+                document.getElementById('score').textContent = score;
+                document.getElementById('progress').style.width = `${(score / itemsPerPage) * 100}%`;
+                
+                playSound(correctSound);
+                
+                // 检查当前页游戏是否结束
+                if (score === itemsPerPage) {
+                    setTimeout(() => {
+                        playSound(winSound);
+                        showMessage('恭喜！', `你完成了第${currentPage}页的所有配对！`, '继续游戏');
+                    }, 500);
+                }
+            } else {
+                // 匹配失败
+                playSound(wrongSound);
+                
+                // 添加错误动画
+                document.querySelector(`.word-card[data-word="${selectedWord}"]`).classList.add('error');
+                imageCard.classList.add('error');
+                
+                // 显示错误消息
+                showMessage('配对错误', '这个配对不正确，请重试！', '重试');
+                
+                // 移除错误动画
+                setTimeout(() => {
+                    document.querySelector(`.word-card[data-word="${selectedWord}"]`).classList.remove('error');
+                    imageCard.classList.remove('error');
+                }, 1000);
+            }
+            
+            // 清除选择
+            document.querySelectorAll('.word-card.selected').forEach(card => {
+                card.classList.remove('selected');
+            });
+            selectedWord = null;
+        }
+
+        // 提示功能
+        function showHint() {
+            // 找到第一个未匹配的词语
+            const unmatchedWord = document.querySelector('.word-card:not(.matched)');
+            if (!unmatchedWord) return;
+            
+            const word = unmatchedWord.dataset.word;
+            
+            // 找到对应的图片
+            const matchingImage = document.querySelector(`.image-card[data-word="${word}"]:not(.matched)`);
+            if (!matchingImage) return;
+            
+            // 高亮显示
+            unmatchedWord.style.backgroundColor = '#f39c12';
+            matchingImage.style.backgroundColor = '#f39c12';
+            
+            setTimeout(() => {
+                unmatchedWord.style.backgroundColor = '';
+                matchingImage.style.backgroundColor = '';
+            }, 2000);
+            
+            playSound(clickSound);
+        }
+
+        // 测试音效
+        function testSounds() {
+            playSound(clickSound);
+            setTimeout(() => playSound(correctSound), 500);
+            setTimeout(() => playSound(wrongSound), 1000);
+            setTimeout(() => playSound(winSound), 1500);
+        }
+
+        // 事件监听
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            initGame();
+            playSound(clickSound);
+        });
+        document.getElementById('hintBtn').addEventListener('click', showHint);
+        document.getElementById('messageButton').addEventListener('click', hideMessage);
+        document.getElementById('volumeControl').addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            document.getElementById('volumeControl').innerHTML = soundEnabled ? 
+                '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
+            playSound(clickSound);
+        });
+        document.getElementById('testSound').addEventListener('click', testSounds);
+
+        // 初始化页面
+        window.onload = function() {
+            initPagination();
+            initGame();
+            
+            // 显示欢迎消息
+            setTimeout(() => {
+                showMessage('欢迎来到生字词语配对游戏', 
+                    '游戏规则：从左侧选择一个词语，然后从右侧选择对应的图片进行配对。匹配正确的词语和图片将会被标记。使用上方页码切换不同页面。', 
+                    '开始游戏');
+            }, 500);
+        };
+    </script>
+</body>
+</html>
